@@ -1,0 +1,4446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b70">
+  <title>Universo IF Avalia</title>
+
+  <style>
+    :root {
+      --blue: #1d4ed8;
+      --blue-dark: #123b70;
+      --blue-light: #eaf1ff;
+      --lime: #a3e635;
+      --bg: #f5f1e8;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --line: #e4e0d7;
+      --green: #15803d;
+      --green-bg: #eaf7ee;
+      --red: #b42318;
+      --red-bg: #fff0ef;
+      --amber: #a16207;
+      --amber-bg: #fff7e6;
+      --shadow: 0 8px 22px rgba(23, 37, 84, .08);
+      --shadow-small: 0 4px 0 rgba(18, 59, 112, .12);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .58;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: auto;
+      padding: 18px 0 42px;
+    }
+
+    /* CABEÇALHO */
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: white;
+      background: linear-gradient(125deg, #102e58, #1558a6);
+      border-radius: 22px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border: 1px solid #ffffff22;
+      border-radius: 50%;
+      right: -70px;
+      top: -125px;
+      box-shadow:
+        0 0 0 35px #ffffff0a,
+        0 0 0 70px #ffffff08;
+      pointer-events: none;
+    }
+
+    .hero-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+
+    .mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--lime);
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 5vw, 2.8rem);
+      line-height: 1.08;
+      margin: 10px 0;
+    }
+
+    .hero p {
+      max-width: 650px;
+      color: #e5efff;
+      margin: 8px 0 0;
+    }
+
+    .differential {
+      position: relative;
+      z-index: 1;
+      margin-top: 20px;
+      padding: 13px 15px;
+      max-width: 700px;
+      border: 1px solid #ffffff30;
+      background: #ffffff12;
+      border-radius: 12px;
+      color: #f0f7ff;
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+
+    .differential strong {
+      color: var(--lime);
+    }
+
+    /* NAVEGAÇÃO */
+
+    nav {
+      display: flex;
+      gap: 9px;
+      margin: 19px 0;
+    }
+
+    .tab, .btn {
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 17px;
+      min-height: 44px;
+      font-weight: 750;
+      transition: transform .15s, box-shadow .15s, background .15s;
+    }
+
+    .tab {
+      flex: 1;
+      color: #28415f;
+      background: #e9e5dc;
+      box-shadow: var(--shadow-small);
+    }
+
+    .tab.active {
+      color: white;
+      background: var(--blue-dark);
+      box-shadow: 0 4px 0 #0b2547;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      color: white;
+      background: var(--blue);
+      box-shadow: 0 4px 0 #173fa8;
+    }
+
+    .btn-secondary {
+      color: #174477;
+      background: #eaf1fb;
+      box-shadow: 0 3px 0 #c9d8ed;
+    }
+
+    .btn-quiet {
+      color: #31557f;
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: 0 3px 0 #e5e0d6;
+    }
+
+    .btn:hover:not(:disabled),
+    .tab:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn:active:not(:disabled),
+    .tab:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 3px;
+    }
+
+    /* TEXTOS E ESTRUTURA */
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 0;
+    }
+
+    h3 {
+      font-size: 1.02rem;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .small {
+      font-size: .86rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 24px 0 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toolbar,
+    .panel,
+    .project,
+    .rank-row,
+    .empty {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* CÓDIGO */
+
+    .code-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 12px;
+      padding: 17px;
+      margin: 14px 0;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .code-description {
+      grid-column: 1 / -1;
+      margin: -4px 0 0;
+      font-size: .82rem;
+      color: var(--muted);
+    }
+
+    .field label {
+      display: block;
+      font-size: .83rem;
+      font-weight: 750;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #cbd6e4;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: white;
+      color: var(--text);
+    }
+
+    /* FILTROS */
+
+    .toolbar {
+      padding: 15px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1.6fr) minmax(170px, 1fr) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .filter-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 2px;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    /* CATÁLOGO */
+
+    .catalog {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .project {
+      min-width: 0;
+      padding: 18px;
+      border-top: 4px solid var(--blue);
+      transition: transform .16s, box-shadow .16s;
+    }
+
+    .project:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(23, 37, 84, .11);
+    }
+
+    .project-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .code-tag, .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: .74rem;
+      font-weight: 800;
+    }
+
+    .code-tag {
+      background: #edf3fb;
+      color: #23466f;
+    }
+
+    .badge {
+      background: #eef2f7;
+      color: #526178;
+    }
+
+    .badge.done {
+      color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .badge.unavailable {
+      color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .project-title {
+      font-size: 1.04rem;
+      font-weight: 850;
+      line-height: 1.4;
+      margin: 0 0 8px;
+    }
+
+    .project-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 11px 0;
+      color: var(--muted);
+      font-size: .81rem;
+    }
+
+    .project-info span {
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: #f6f4ef;
+    }
+
+    .project-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .project-actions .muted {
+      font-size: .79rem;
+    }
+
+    /* AVALIAÇÃO */
+
+    .evaluation {
+      margin-top: 15px;
+      padding: 17px;
+      border: 1px solid #b9d0ff;
+      border-radius: 14px;
+      background: #f7faff;
+    }
+
+    .evaluation-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 15px 0;
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+    }
+
+    legend {
+      padding: 0 5px;
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .ratings {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .rating {
+      min-height: 43px;
+      border: 1px solid #cbd6e4;
+      border-radius: 9px;
+      background: #f1f5f9;
+      color: #24405f;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: .12s;
+    }
+
+    .rating:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: var(--blue);
+      transform: translateY(-2px);
+    }
+
+    .rating[aria-pressed="true"] {
+      color: white;
+      background: var(--blue);
+      border-color: #1742bd;
+      box-shadow: 0 4px 0 #12358e;
+      transform: translateY(-2px);
+    }
+
+    .rating:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .rating-hint {
+      margin: 9px 0 0;
+      font-size: .76rem;
+      color: var(--muted);
+    }
+
+    .score-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      border-radius: 11px;
+      background: #eaf1ff;
+    }
+
+    .score-preview strong {
+      color: #174477;
+      font-size: 1.25rem;
+    }
+
+    .eval-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    /* STATUS */
+
+    .status {
+      padding: 12px 14px;
+      margin: 12px 0;
+      border-radius: 11px;
+      background: #edf3fa;
+      color: #34506e;
+      overflow-wrap: anywhere;
+      font-size: .88rem;
+    }
+
+    .status.success {
+      color: #14532d;
+      background: var(--green-bg);
+    }
+
+    .status.error {
+      color: var(--red);
+      background: var(--red-bg);
+    }
+
+    .status.warning {
+      color: #854d0e;
+      background: var(--amber-bg);
+    }
+
+    /* RANKING */
+
+    .rank-tools {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+
+    .rank-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .podium-card {
+      padding: 17px 12px;
+      text-align: center;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .podium-card.first {
+      border-top: 4px solid #eab308;
+    }
+
+    .podium-card.second {
+      border-top: 4px solid #94a3b8;
+    }
+
+    .podium-card.third {
+      border-top: 4px solid #b77945;
+    }
+
+    .podium-medal {
+      font-size: 1.5rem;
+      margin-bottom: 7px;
+    }
+
+    .podium-title {
+      font-size: .84rem;
+      font-weight: 800;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .podium-score {
+      margin-top: 7px;
+      color: var(--blue-dark);
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 15px;
+    }
+
+    .rank-position {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #eaf1fb;
+      color: #174477;
+      font-weight: 900;
+    }
+
+    .rank-name {
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .rank-sub {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .rank-score {
+      text-align: right;
+      white-space: nowrap;
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    .rank-score small {
+      display: block;
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 600;
+    }
+
+    .empty {
+      padding: 27px;
+      text-align: center;
+      color: var(--muted);
+      box-shadow: none;
+    }
+
+    footer {
+      margin-top: 25px;
+      color: var(--muted);
+      text-align: center;
+      font-size: .8rem;
+    }
+
+    @media(max-width: 800px) {
+      .catalog {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .toolbar .search-field {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media(max-width: 540px) {
+      .wrap {
+        width: calc(100% - 22px);
+        padding-top: 11px;
+      }
+
+      .hero {
+        padding: 23px 19px;
+        border-radius: 17px;
+      }
+
+      nav {
+        margin: 14px 0;
+      }
+
+      .tab {
+        padding: 10px 8px;
+      }
+
+      .code-panel {
+        grid-template-columns: 1fr;
+        padding: 13px;
+      }
+
+      .code-panel .btn {
+        width: 100%;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+
+      .toolbar .search-field {
+        grid-column: auto;
+      }
+
+      .project {
+        padding: 15px;
+      }
+
+      .criteria-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .project-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .project-actions .btn {
+        width: 100%;
+      }
+
+      .eval-actions .btn {
+        flex: 1;
+      }
+
+      .rank-row {
+        grid-template-columns: 37px minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 11px;
+      }
+
+      .rank-position {
+        width: 34px;
+        height: 34px;
+      }
+
+      .rank-score {
+        font-size: .96rem;
+      }
+
+      .podium {
+        gap: 6px;
+      }
+
+      .podium-card {
+        padding: 12px 7px;
+      }
+
+      .podium-title {
+        font-size: .73rem;
+      }
+
+      .podium-score {
+        font-size: 1rem;
+      }
+
+      .panel {
+        padding: 14px;
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-mark">
+      <span class="mark" aria-hidden="true"></span>
+      IFMA · PARTICIPAÇÃO ACADÊMICA
+    </div>
+
+    <h1>Universo IF Avalia</h1>
+
+    <p>
+      Conheça os projetos, participe das avaliações e acompanhe
+      os resultados das mostras.
+    </p>
+
+
+  <nav aria-label="Seções principais">
+    <button
+      class="tab active"
+      id="catalogTab"
+      type="button"
+      aria-selected="true"
+    >
+      Projetos
+    </button>
+
+    <button
+      class="tab"
+      id="rankingTab"
+      type="button"
+      aria-selected="false"
+    >
+      Ranking
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- CATÁLOGO -->
+
+    <section id="catalogPanel">
+
+      <div class="section-head">
+        <div>
+          <h2>Projetos</h2>
+          <p class="muted small">
+            Explore os projetos e avalie.
+          </p>
+        </div>
+
+        <span class="badge" id="catalogCount">Carregando…</span>
+      </div>
+
+      <div class="code-panel">
+        <div class="field">
+          <label for="participationCode">
+            Código de participação
+          </label>
+
+          <input
+            id="participationCode"
+            type="password"
+            autocomplete="off"
+            maxlength="256"
+            placeholder="Digite seu código de participação"
+          >
+        </div>
+
+        <button
+          class="btn btn-primary"
+          id="loadAssignments"
+          type="button"
+        >
+          Carregar meus projetos
+        </button>
+
+        <p class="code-description">
+          Informe seu código para consultar os projetos que foram
+          atribuídos a você. O código não será exibido publicamente.
+        </p>
+      </div>
+
+      <div id="assignmentStatus" class="status" role="status">
+      
+      </div>
+
+      <div class="toolbar" aria-label="Pesquisa e filtros">
+        <div class="field search-field">
+          <label for="search">Pesquisar projetos</label>
+          <input
+            id="search"
+            type="search"
+            placeholder="Nome, código ou área temática…"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="field">
+          <label for="modalityFilter">Modalidade</label>
+          <select id="modalityFilter">
+            <option value="">Todas</option>
+            <option>Mostra Nacional</option>
+            <option>Mostra de Extensão</option>
+          </select>
+        </div>
+
+        <button class="btn btn-quiet" id="clearFilters" type="button">
+          Limpar filtros
+        </button>
+      </div>
+
+      <div class="filter-meta">
+        <span id="filterSummary">Carregando catálogo…</span>
+        <span id="updatedAt">Aguardando atualização</span>
+      </div>
+
+      <div id="catalogStatus" class="status" role="status">
+        Carregando projetos…
+      </div>
+
+      <div id="catalog" class="catalog"></div>
+    </section>
+
+
+    <!-- RANKING -->
+
+    <section id="rankingPanel" class="hidden">
+
+      <div class="section-head">
+        <div>
+          <h2>Ranking público</h2>
+          <p class="muted small">
+            Resultados separados por modalidade.
+          </p>
+        </div>
+
+        <div class="rank-tools">
+          <div class="field">
+            <label for="rankModality">Modalidade</label>
+            <select id="rankModality">
+              <option>Mostra Nacional</option>
+              <option>Mostra de Extensão</option>
+            </select>
+          </div>
+
+          <button
+            class="btn btn-primary"
+            id="refreshRanking"
+            type="button"
+          >
+            Atualizar
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="muted small">
+          A classificação exige pelo menos cinco avaliações válidas.
+          A nota final é a média aritmética dos quatro critérios.
+        </p>
+
+        <div class="field">
+          <label for="rankSearch">Pesquisar no ranking</label>
+          <input
+            id="rankSearch"
+            type="search"
+            placeholder="Digite o nome ou código do projeto…"
+          >
+        </div>
+
+        <div id="rankingStatus" class="status" role="status">
+          Aguardando consulta.
+        </div>
+      </div>
+
+      <div id="podium" class="podium"></div>
+      <div id="ranking" class="rank-list"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    Universo IF Avalia · Protótipo acadêmico
+  </footer>
+
+</div>
+
+
+<script>
+'use strict';
+
+const CRITERIA = [
+  {
+    id: 'inovacao',
+    label: 'Criatividade e inovação',
+    description: 'Originalidade e contribuição inovadora da proposta.'
+  },
+  {
+    id: 'clareza',
+    label: 'Clareza da apresentação',
+    description: 'Organização, comunicação e compreensão do projeto.'
+  },
+  {
+    id: 'relevancia',
+    label: 'Relevância e impacto',
+    description: 'Importância do tema e potencial de contribuição.'
+  },
+  {
+    id: 'demonstracao',
+    label: 'Demonstração e resultados',
+    description: 'Qualidade da demonstração e dos resultados apresentados.'
+  }
+];
+
+const RATING_LABELS = {
+  1: 'Muito ruim',
+  2: 'Ruim',
+  3: 'Regular',
+  4: 'Bom',
+  5: 'Excelente'
+};
+
+const REFRESH_INTERVAL_MS = 60000;
+
+const state = {
+  projects: [],
+  ranking: [],
+  assignedIds: [],
+  confirmedThisSession: new Set(),
+  activeProjectId: null,
+  ratings: {},
+  participationCode: '',
+  pendingPayload: null,
+  submitting: false,
+  assignmentsLoaded: false,
+  catalogLoaded: false,
+  rankingLoaded: false,
+  catalogBusy: false,
+  rankingBusy: false,
+  assignmentBusy: false,
+  lastCatalogSuccess: null,
+  lastRankingSuccess: null,
+  timer: null
+};
+
+const $ = id => document.getElementById(id);
+
+
+/* =========================================================
+   FUNÇÕES GERAIS
+========================================================= */
+
+function setStatus(id, message, kind = '') {
+  const el = $(id);
+  el.textContent = message;
+  el.className = 'status' + (kind ? ' ' + kind : '');
+}
+
+function formatDate(value) {
+  if (!value) return '';
+
+  const parts = String(value).split('-');
+
+  return parts.length === 3
+    ? `${parts[2]}/${parts[1]}/${parts[0]}`
+    : String(value);
+}
+
+function formatNumber(value) {
+  return Number(value).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function formatTime(date) {
+  return date.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function create(tag, className, text) {
+  const el = document.createElement(tag);
+
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+
+  return el;
+}
+
+function callServer(method, args, onSuccess, onFailure) {
+  if (
+    typeof google === 'undefined' ||
+    !google.script ||
+    !google.script.run
+  ) {
+    onFailure(
+      new Error('Abra a página pelo Web App do Google Apps Script.')
+    );
+    return;
+  }
+
+  const runner = google.script.run
+    .withSuccessHandler(onSuccess)
+    .withFailureHandler(onFailure);
+
+  runner[method](...(args || []));
+}
+
+function setUpdated() {
+  state.lastCatalogSuccess = new Date();
+
+  $('updatedAt').textContent =
+    'Atualizado às ' + formatTime(state.lastCatalogSuccess);
+}
+
+
+/* =========================================================
+   CARREGAR ATRIBUIÇÕES
+========================================================= */
+
+function loadAssignments() {
+  if (state.assignmentBusy) return;
+
+  const code = $('participationCode').value.trim();
+
+  if (!code) {
+    setStatus(
+      'assignmentStatus',
+      'Digite seu código de participação.',
+      'warning'
+    );
+    return;
+  }
+
+  state.assignmentBusy = true;
+  state.participationCode = code;
+
+  $('loadAssignments').disabled = true;
+
+  setStatus(
+    'assignmentStatus',
+    'Consultando seus projetos atribuídos…'
+  );
+
+  callServer(
+    'getAssignedProjectsForCode',
+    [code],
+
+    result => {
+      state.assignmentBusy = false;
+      $('loadAssignments').disabled = false;
+
+      if (!result || !result.ok) {
+        state.assignmentsLoaded = false;
+        state.assignedIds = [];
+        state.confirmedThisSession.clear();
+
+        const messages = {
+          'CÓDIGO_INVÁLIDO': 'Código inválido ou desabilitado.',
+          'MUITAS_TENTATIVAS': 'Muitas tentativas. Aguarde um pouco.'
+        };
+
+        setStatus(
+          'assignmentStatus',
+          messages[result?.error] || 'Não foi possível carregar suas atribuições.',
+          'error'
+        );
+
+        renderCatalog();
+        return;
+      }
+
+      state.assignedIds = result.projectIds || [];
+
+      state.confirmedThisSession = new Set(
+        result.completedProjectIds || []
+      );
+
+      state.assignmentsLoaded = true;
+      state.activeProjectId = null;
+      state.ratings = {};
+      state.pendingPayload = null;
+
+      setStatus(
+        'assignmentStatus',
+        `${state.assignedIds.length} projetos atribuídos encontrados. ` +
+        `${state.confirmedThisSession.size} avaliação(ões) já concluída(s).`,
+        'success'
+      );
+
+      renderCatalog();
+    },
+
+    error => {
+      state.assignmentBusy = false;
+      $('loadAssignments').disabled = false;
+
+      setStatus(
+        'assignmentStatus',
+        'Não foi possível consultar o código. Tente novamente.',
+        'error'
+      );
+    }
+  );
+}
+
+
+/* =========================================================
+   FILTROS DO CATÁLOGO
+========================================================= */
+
+function getVisibleProjects() {
+  const query = $('search').value
+    .trim()
+    .toLocaleLowerCase('pt-BR');
+
+  const modality = $('modalityFilter').value;
+
+  return state.projects.filter(project => {
+    const haystack = [
+      project.id,
+      project.titulo,
+      project.modalidade,
+      project.area_tematica,
+      project.formato,
+      project.local,
+      project.data
+    ].join(' ').toLocaleLowerCase('pt-BR');
+
+    if (query && !haystack.includes(query)) return false;
+
+    if (modality && project.modalidade !== modality) {
+      return false;
+    }
+
+    return true;
+  });
+}
+
+
+/* =========================================================
+   RENDERIZAR CATÁLOGO
+========================================================= */
+
+function renderCatalog() {
+  const host = $('catalog');
+  host.textContent = '';
+
+  const visible = getVisibleProjects();
+
+  $('catalogCount').textContent =
+    state.projects.length + ' projetos';
+
+  $('filterSummary').textContent =
+    `Exibindo ${visible.length} de ${state.projects.length} projetos`;
+
+  if (!visible.length) {
+    host.appendChild(
+      create(
+        'div',
+        'empty',
+        'Nenhum projeto encontrado. Altere a pesquisa ou os filtros.'
+      )
+    );
+    return;
+  }
+
+  visible.forEach(project => {
+    host.appendChild(renderProject(project));
+  });
+}
+
+
+function renderProject(project) {
+  const card = create('article', 'project');
+
+  const isAssigned =
+    state.assignedIds.includes(project.id);
+
+  const isDone =
+    state.confirmedThisSession.has(project.id);
+
+  const isActive =
+    state.activeProjectId === project.id;
+
+  const top = create('div', 'project-top');
+
+  top.appendChild(
+    create('span', 'code-tag', project.id)
+  );
+
+  let badgeText = 'Disponível no catálogo';
+  let badgeClass = 'badge';
+
+  if (isDone) {
+    badgeText = 'Avaliação concluída';
+    badgeClass += ' done';
+  } else if (state.assignmentsLoaded && !isAssigned) {
+    badgeText = 'Não atribuído ao seu código';
+    badgeClass += ' unavailable';
+  } else if (isAssigned) {
+    badgeText = 'Atribuído a você';
+    badgeClass += ' done';
+  }
+
+  top.appendChild(
+    create('span', badgeClass, badgeText)
+  );
+
+  card.appendChild(top);
+
+  card.appendChild(
+    create('h3', 'project-title', project.titulo)
+  );
+
+  card.appendChild(
+    create('p', 'muted small', project.modalidade)
+  );
+
+  const info = create('div', 'project-info');
+
+  if (project.area_tematica) {
+    info.appendChild(
+      create('span', '', project.area_tematica)
+    );
+  }
+
+  if (project.data) {
+    info.appendChild(
+      create('span', '', formatDate(project.data))
+    );
+  }
+
+  if (project.formato) {
+    info.appendChild(
+      create('span', '', project.formato)
+    );
+  }
+
+  if (project.local) {
+    info.appendChild(
+      create('span', '', project.local)
+    );
+  }
+
+  card.appendChild(info);
+
+  const actions = create('div', 'project-actions');
+
+  let description = 'Conheça este projeto no catálogo.';
+
+  if (isDone) {
+    description = 'O servidor confirmou sua avaliação.';
+  } else if (state.assignmentsLoaded && !isAssigned) {
+    description = 'Este projeto não está na sua lista.';
+  } else if (isAssigned) {
+    description = 'Este projeto está atribuído a você.';
+  }
+
+  actions.appendChild(
+    create('span', 'muted', description)
+  );
+
+  let buttonText = 'Avaliar projeto';
+  let buttonClass = 'btn btn-primary';
+  let disabled = false;
+
+  if (!state.assignmentsLoaded) {
+    buttonText = 'Informe seu código';
+    buttonClass = 'btn btn-secondary';
+    disabled = true;
+  } else if (isDone) {
+    buttonText = 'Concluído';
+    buttonClass = 'btn btn-secondary';
+    disabled = true;
+  } else if (!isAssigned) {
+    buttonText = 'Não atribuído';
+    buttonClass = 'btn btn-secondary';
+    disabled = true;
+  } else if (isActive) {
+    buttonText = 'Fechar avaliação';
+    buttonClass = 'btn btn-quiet';
+  }
+
+  const button = create('button', buttonClass, buttonText);
+
+  button.type = 'button';
+  button.disabled = disabled || state.submitting;
+
+  button.setAttribute(
+    'aria-expanded',
+    String(isActive)
+  );
+
+  button.addEventListener('click', () => {
+    toggleEvaluation(project.id);
+  });
+
+  actions.appendChild(button);
+  card.appendChild(actions);
+
+  if (isActive && isAssigned && !isDone) {
+    card.appendChild(renderEvaluation(project));
+  }
+
+  return card;
+}
+
+
+/* =========================================================
+   ABRIR E FECHAR AVALIAÇÃO
+========================================================= */
+
+function toggleEvaluation(projectId) {
+  if (state.submitting) return;
+  if (!state.assignmentsLoaded) return;
+  if (!state.assignedIds.includes(projectId)) return;
+  if (state.confirmedThisSession.has(projectId)) return;
+
+  state.activeProjectId =
+    state.activeProjectId === projectId
+      ? null
+      : projectId;
+
+  state.ratings = {};
+  state.pendingPayload = null;
+
+  renderCatalog();
+
+  if (state.activeProjectId) {
+    const panel = document.querySelector('.evaluation');
+
+    if (panel) {
+      panel.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest'
+      });
+    }
+  }
+}
+
+
+/* =========================================================
+   MÉDIA ARITMÉTICA
+========================================================= */
+
+function currentAverage() {
+  const values = CRITERIA.map(
+    criterion => Number(state.ratings[criterion.id]) || 0
+  );
+
+  const total = values.reduce(
+    (sum, value) => sum + value,
+    0
+  );
+
+  return total / CRITERIA.length;
+}
+
+
+/* =========================================================
+   PAINEL DE AVALIAÇÃO
+========================================================= */
+
+function renderEvaluation(project) {
+  const panel = create('section', 'evaluation');
+
+  panel.setAttribute(
+    'aria-label',
+    'Avaliação de ' + project.titulo
+  );
+
+  const head = create('div', 'evaluation-head');
+  const heading = create('div');
+
+  heading.appendChild(
+    create('h3', '', 'Avaliar projeto')
+  );
+
+  heading.appendChild(
+    create('p', 'muted small', project.titulo)
+  );
+
+  head.appendChild(heading);
+
+  const close = create('button', 'btn btn-quiet', 'Fechar');
+  close.type = 'button';
+  close.disabled = state.submitting;
+
+  close.addEventListener('click', () => {
+    state.activeProjectId = null;
+    state.ratings = {};
+    renderCatalog();
+  });
+
+  head.appendChild(close);
+  panel.appendChild(head);
+
+  const grid = create('div', 'criteria-grid');
+
+  CRITERIA.forEach(criterion => {
+    const fieldset = create('fieldset');
+    const legend = create('legend', '', criterion.label);
+
+    fieldset.appendChild(legend);
+
+    fieldset.appendChild(
+      create('p', 'muted small', criterion.description)
+    );
+
+    const ratings = create('div', 'ratings');
+
+    for (let number = 1; number <= 5; number++) {
+      const button = create(
+        'button',
+        'rating',
+        String(number)
+      );
+
+      button.type = 'button';
+
+      button.setAttribute(
+        'aria-label',
+        `${criterion.label}: ${number}, ${RATING_LABELS[number]}`
+      );
+
+      button.setAttribute(
+        'aria-pressed',
+        String(state.ratings[criterion.id] === number)
+      );
+
+      button.disabled = state.submitting;
+
+      button.addEventListener('click', () => {
+        state.ratings[criterion.id] = number;
+        renderCatalog();
+      });
+
+      ratings.appendChild(button);
+    }
+
+    fieldset.appendChild(ratings);
+
+    fieldset.appendChild(
+      create(
+        'p',
+        'rating-hint',
+        state.ratings[criterion.id]
+          ? RATING_LABELS[state.ratings[criterion.id]]
+          : 'Selecione uma nota de 1 a 5.'
+      )
+    );
+
+    grid.appendChild(fieldset);
+  });
+
+  panel.appendChild(grid);
+
+  const preview = create('div', 'score-preview');
+
+  preview.appendChild(
+    create('span', '', 'Prévia da média simples')
+  );
+
+  const selectedCount = CRITERIA.filter(
+    c => Number.isInteger(state.ratings[c.id])
+  ).length;
+
+  preview.appendChild(
+    create(
+      'strong',
+      '',
+      selectedCount === CRITERIA.length
+        ? formatNumber(currentAverage()) + ' / 5'
+        : `${selectedCount}/4 critérios`
+    )
+  );
+
+  panel.appendChild(preview);
+
+  panel.appendChild(
+    create(
+      'p',
+      'muted small',
+      'Todos os critérios possuem o mesmo peso na média final.'
+    )
+  );
+
+  const actions = create('div', 'eval-actions');
+
+  const submit = create(
+    'button',
+    'btn btn-primary',
+    'Confirmar avaliação'
+  );
+
+  submit.type = 'button';
+  submit.disabled = state.submitting;
+
+  submit.addEventListener('click', () => {
+    submitEvaluation(project.id);
+  });
+
+  actions.appendChild(submit);
+
+  const cancel = create(
+    'button',
+    'btn btn-quiet',
+    'Cancelar'
+  );
+
+  cancel.type = 'button';
+  cancel.disabled = state.submitting;
+
+  cancel.addEventListener('click', () => {
+    state.activeProjectId = null;
+    state.ratings = {};
+    state.pendingPayload = null;
+    renderCatalog();
+  });
+
+  actions.appendChild(cancel);
+  panel.appendChild(actions);
+
+  const status = create('div', 'status hidden');
+  status.id = 'evaluationStatus';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+
+  panel.appendChild(status);
+
+  return panel;
+}
+
+
+/* =========================================================
+   ENVIAR AVALIAÇÃO
+========================================================= */
+
+function submitEvaluation(projectId) {
+  if (state.submitting) return;
+
+  if (!state.assignmentsLoaded) {
+    showEvaluationMessage(
+      'Carregue primeiro os projetos do seu código.',
+      'error'
+    );
+    return;
+  }
+
+  if (!state.assignedIds.includes(projectId)) {
+    showEvaluationMessage(
+      'Este projeto não está atribuído ao seu código.',
+      'error'
+    );
+    return;
+  }
+
+  if (!state.participationCode) {
+    showEvaluationMessage(
+      'Informe seu código de participação.',
+      'error'
+    );
+    return;
+  }
+
+  const missing = CRITERIA.some(criterion => {
+    const value = state.ratings[criterion.id];
+
+    return !Number.isInteger(value) || value < 1 || value > 5;
+  });
+
+  if (missing) {
+    showEvaluationMessage(
+      'Selecione uma nota de 1 a 5 em todos os critérios.',
+      'error'
+    );
+    return;
+  }
+
+  const code = state.participationCode.trim();
+
+  const payloadKey = JSON.stringify([
+    code,
+    projectId,
+    state.ratings
+  ]);
+
+  if (
+    !state.pendingPayload ||
+    state.pendingPayload.key !== payloadKey
+  ) {
+    let requestId;
+
+    try {
+      requestId = crypto.randomUUID();
+    } catch (error) {
+      requestId =
+        'req-' +
+        Date.now() +
+        '-' +
+        Math.random().toString(36).slice(2) +
+        '-' +
+        Math.random().toString(36).slice(2);
+    }
+
+    state.pendingPayload = {
+      key: payloadKey,
+      payload: {
+        code: code,
+        projectId: projectId,
+        ratings: { ...state.ratings },
+        requestId: requestId
+      }
+    };
+  }
+
+  const payload = state.pendingPayload.payload;
+
+  state.submitting = true;
+  renderCatalog();
+
+  setStatus(
+    'catalogStatus',
+    'Enviando avaliação e aguardando confirmação…'
+  );
+
+  callServer(
+    'submitVoteFromClient',
+    [payload],
+
+    result => {
+      state.submitting = false;
+
+      if (result && result.ok && result.receipt) {
+        state.confirmedThisSession.add(projectId);
+        state.activeProjectId = null;
+        state.ratings = {};
+        state.pendingPayload = null;
+
+        renderCatalog();
+
+        setStatus(
+          'catalogStatus',
+          'Avaliação registrada com sucesso. Recibo: ' + result.receipt,
+          'success'
+        );
+
+        // Atualiza também a lista de projetos já concluídos.
+        loadAssignments(true);
+        loadRanking(true);
+
+      } else {
+        renderCatalog();
+
+        const messages = {
+          'VOTO_DUPLICADO':
+            'Este código já avaliou este projeto.',
+
+          'CÓDIGO_INVÁLIDO':
+            'Código inválido ou desabilitado.',
+
+          'VOTAÇÃO_FECHADA':
+            'A votação está fechada no momento.',
+
+          'PROJETO_INVÁLIDO':
+            'Projeto não encontrado na planilha.',
+
+          'PROJETO_NAO_ATRIBUIDO':
+            'Este projeto não foi atribuído ao seu código.',
+
+          'NOTAS_INVÁLIDAS':
+            'As notas informadas não são válidas.',
+
+          'MUITAS_TENTATIVAS':
+            'Muitas tentativas. Aguarde antes de tentar novamente.',
+
+          'DADOS_OBRIGATÓRIOS':
+            'Confira os dados da avaliação.',
+
+          'ID_REQUISICAO_REUTILIZADO':
+            'Não foi possível validar esta tentativa. Tente novamente.'
+        };
+
+        setStatus(
+          'catalogStatus',
+          messages[result?.error] ||
+            'O servidor não confirmou a avaliação.',
+          'error'
+        );
+      }
+    },
+
+    error => {
+      state.submitting = false;
+      renderCatalog();
+
+      setStatus(
+        'catalogStatus',
+        'Não foi possível confirmar o envio. Verifique sua conexão.',
+        'error'
+      );
+    }
+  );
+}
+
+
+function showEvaluationMessage(message, kind) {
+  const status = $('evaluationStatus');
+
+  if (status) {
+    status.textContent = message;
+    status.className = 'status' + (kind ? ' ' + kind : '');
+  } else {
+    setStatus('catalogStatus', message, kind);
+  }
+}
+
+
+/* =========================================================
+   ATUALIZAR ATRIBUIÇÕES
+========================================================= */
+
+function loadAssignments(silent = false) {
+  const code = state.participationCode;
+
+  if (!code || state.assignmentBusy) return;
+
+  state.assignmentBusy = true;
+
+  callServer(
+    'getAssignedProjectsForCode',
+    [code],
+
+    result => {
+      state.assignmentBusy = false;
+
+      if (!result || !result.ok) {
+        if (!silent) {
+          setStatus(
+            'assignmentStatus',
+            'Não foi possível atualizar as atribuições.',
+            'error'
+          );
+        }
+        return;
+      }
+
+      state.assignedIds = result.projectIds || [];
+
+      state.confirmedThisSession = new Set(
+        result.completedProjectIds || []
+      );
+
+      state.assignmentsLoaded = true;
+
+      renderCatalog();
+
+      if (!silent) {
+        setStatus(
+          'assignmentStatus',
+          'Lista de projetos atualizada.',
+          'success'
+        );
+      }
+    },
+
+    error => {
+      state.assignmentBusy = false;
+
+      if (!silent) {
+        setStatus(
+          'assignmentStatus',
+          'Erro ao atualizar os projetos atribuídos.',
+          'error'
+        );
+      }
+    }
+  );
+}
+
+
+/* =========================================================
+   CARREGAR CATÁLOGO
+========================================================= */
+
+function loadProjects(silent = false) {
+  if (state.catalogBusy) return;
+
+  state.catalogBusy = true;
+
+  if (!silent) {
+    setStatus(
+      'catalogStatus',
+      'Carregando projetos da planilha…'
+    );
+  }
+
+  callServer(
+    'getProjectsForClient',
+    [],
+
+    rows => {
+      state.catalogBusy = false;
+
+      if (!Array.isArray(rows)) {
+        setStatus(
+          'catalogStatus',
+          'O servidor retornou dados inválidos.',
+          'error'
+        );
+        return;
+      }
+
+      state.projects = rows.filter(
+        project => project && project.id && project.titulo
+      );
+
+      state.catalogLoaded = true;
+
+      setUpdated();
+      renderCatalog();
+
+      setStatus(
+        'catalogStatus',
+        `${state.projects.length} projetos carregados.`,
+        'success'
+      );
+    },
+
+    error => {
+      state.catalogBusy = false;
+
+      setStatus(
+        'catalogStatus',
+        'Não foi possível carregar o catálogo. Abra o Web App e tente novamente.',
+        'error'
+      );
+    }
+  );
+}
+
+
+/* =========================================================
+   RANKING
+========================================================= */
+
+function renderRanking() {
+  const host = $('ranking');
+  const podium = $('podium');
+
+  host.textContent = '';
+  podium.textContent = '';
+
+  const modality = $('rankModality').value;
+
+  const query = $('rankSearch').value
+    .trim()
+    .toLocaleLowerCase('pt-BR');
+
+  const all = state.ranking.filter(
+    r => r.modalidade === modality
+  );
+
+  const visible = all.filter(r => {
+    const text = [
+      r.id,
+      r.titulo,
+      r.modalidade
+    ].join(' ').toLocaleLowerCase('pt-BR');
+
+    return text.includes(query);
+  });
+
+  // O pódio aparece quando não há pesquisa digitada.
+  if (!query) {
+    const topThree = all
+      .filter(r =>
+        r.status === 'CLASSIFICADO' &&
+        r.colocacao >= 1 &&
+        r.colocacao <= 3
+      )
+      .sort((a, b) => a.colocacao - b.colocacao);
+
+    const medals = ['🥇', '🥈', '🥉'];
+    const classes = ['first', 'second', 'third'];
+
+    topThree.forEach(project => {
+      const card = create(
+        'div',
+        'podium-card ' + classes[project.colocacao - 1]
+      );
+
+      card.appendChild(
+        create(
+          'div',
+          'podium-medal',
+          medals[project.colocacao - 1]
+        )
+      );
+
+      card.appendChild(
+        create('div', 'podium-title', project.titulo)
+      );
+
+      card.appendChild(
+        create(
+          'div',
+          'podium-score',
+          formatNumber(project.media)
+        )
+      );
+
+      card.appendChild(
+        create(
+          'div',
+          'rank-sub',
+          project.total_avaliacoes + ' avaliações'
+        )
+      );
+
+      podium.appendChild(card);
+    });
+  }
+
+  if (!visible.length) {
+    host.appendChild(
+      create(
+        'div',
+        'empty',
+        all.length
+          ? 'Nenhum projeto corresponde à pesquisa.'
+          : 'Nenhum projeto disponível neste recorte.'
+      )
+    );
+    return;
+  }
+
+  visible.forEach(project => {
+    const row = create('article', 'rank-row');
+
+    row.appendChild(
+      create(
+        'div',
+        'rank-position',
+        project.colocacao
+          ? '#' + project.colocacao
+          : '—'
+      )
+    );
+
+    const details = create('div');
+
+    details.appendChild(
+      create('div', 'rank-name', project.titulo)
+    );
+
+    details.appendChild(
+      create(
+        'div',
+        'rank-sub',
+        `${project.id} · ${project.total_avaliacoes} avaliações · ` +
+        (
+          project.status === 'CLASSIFICADO'
+            ? 'Classificado'
+            : 'Aguardando amostra mínima'
+        )
+      )
+    );
+
+    row.appendChild(details);
+
+    const score = create('div', 'rank-score');
+
+    score.textContent =
+      project.media === null
+        ? 'Sem avaliações'
+        : formatNumber(project.media);
+
+    score.appendChild(
+      create(
+        'small',
+        '',
+        project.media === null
+          ? ''
+          : 'de 5 · média simples'
+      )
+    );
+
+    row.appendChild(score);
+    host.appendChild(row);
+  });
+}
+
+
+function loadRanking(silent = false) {
+  if (state.rankingBusy) return;
+
+  state.rankingBusy = true;
+
+  if (!silent) {
+    setStatus(
+      'rankingStatus',
+      'Consultando ranking…'
+    );
+  }
+
+  callServer(
+    'getRankingForClient',
+    [],
+
+    rows => {
+      state.rankingBusy = false;
+
+      if (!Array.isArray(rows)) {
+        setStatus(
+          'rankingStatus',
+          'O servidor retornou um ranking inválido.',
+          'error'
+        );
+        return;
+      }
+
+      state.ranking = rows;
+      state.rankingLoaded = true;
+      state.lastRankingSuccess = new Date();
+
+      renderRanking();
+
+      setStatus(
+        'rankingStatus',
+        'Ranking atualizado às ' +
+          formatTime(state.lastRankingSuccess) + '.',
+        'success'
+      );
+    },
+
+    error => {
+      state.rankingBusy = false;
+
+      setStatus(
+        'rankingStatus',
+        'Não foi possível consultar o ranking.',
+        'error'
+      );
+    }
+  );
+}
+
+
+/* =========================================================
+   NAVEGAÇÃO
+========================================================= */
+
+function showSection(section) {
+  const catalog = section === 'catalog';
+
+  $('catalogPanel').classList.toggle(
+    'hidden',
+    !catalog
+  );
+
+  $('rankingPanel').classList.toggle(
+    'hidden',
+    catalog
+  );
+
+  $('catalogTab').classList.toggle(
+    'active',
+    catalog
+  );
+
+  $('rankingTab').classList.toggle(
+    'active',
+    !catalog
+  );
+
+  $('catalogTab').setAttribute(
+    'aria-selected',
+    String(catalog)
+  );
+
+  $('rankingTab').setAttribute(
+    'aria-selected',
+    String(!catalog)
+  );
+
+  if (!catalog) {
+    loadRanking();
+  }
+}
+
+
+/* =========================================================
+   EVENTOS
+========================================================= */
+
+$('catalogTab').addEventListener(
+  'click',
+  () => showSection('catalog')
+);
+
+$('rankingTab').addEventListener(
+  
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b70">
+  <title>Universo IF Avalia</title>
+
+  <style>
+    :root {
+      --blue: #1d4ed8;
+      --blue-dark: #123b70;
+      --blue-light: #eaf1ff;
+      --lime: #a3e635;
+      --bg: #f5f1e8;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --line: #e4e0d7;
+      --green: #15803d;
+      --green-bg: #eaf7ee;
+      --red: #b42318;
+      --red-bg: #fff0ef;
+      --amber: #a16207;
+      --amber-bg: #fff7e6;
+      --shadow: 0 8px 22px rgba(23, 37, 84, .08);
+      --shadow-small: 0 4px 0 rgba(18, 59, 112, .12);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .58;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: auto;
+      padding: 18px 0 42px;
+    }
+
+    /* CABEÇALHO */
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: white;
+      background: linear-gradient(125deg, #102e58, #1558a6);
+      border-radius: 22px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border: 1px solid #ffffff22;
+      border-radius: 50%;
+      right: -70px;
+      top: -125px;
+      box-shadow:
+        0 0 0 35px #ffffff0a,
+        0 0 0 70px #ffffff08;
+      pointer-events: none;
+    }
+
+    .hero-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+
+    .mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--lime);
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 5vw, 2.8rem);
+      line-height: 1.08;
+      margin: 10px 0;
+    }
+
+    .hero p {
+      max-width: 650px;
+      color: #e5efff;
+      margin: 8px 0 0;
+    }
+
+    .differential {
+      position: relative;
+      z-index: 1;
+      margin-top: 20px;
+      padding: 13px 15px;
+      max-width: 700px;
+      border: 1px solid #ffffff30;
+      background: #ffffff12;
+      border-radius: 12px;
+      color: #f0f7ff;
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+
+    .differential strong {
+      color: var(--lime);
+    }
+
+    /* NAVEGAÇÃO */
+
+    nav {
+      display: flex;
+      gap: 9px;
+      margin: 19px 0;
+    }
+
+    .tab, .btn {
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 17px;
+      min-height: 44px;
+      font-weight: 750;
+      transition: transform .15s, box-shadow .15s, background .15s;
+    }
+
+    .tab {
+      flex: 1;
+      color: #28415f;
+      background: #e9e5dc;
+      box-shadow: var(--shadow-small);
+    }
+
+    .tab.active {
+      color: white;
+      background: var(--blue-dark);
+      box-shadow: 0 4px 0 #0b2547;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      color: white;
+      background: var(--blue);
+      box-shadow: 0 4px 0 #173fa8;
+    }
+
+    .btn-secondary {
+      color: #174477;
+      background: #eaf1fb;
+      box-shadow: 0 3px 0 #c9d8ed;
+    }
+
+    .btn-quiet {
+      color: #31557f;
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: 0 3px 0 #e5e0d6;
+    }
+
+    .btn:hover:not(:disabled),
+    .tab:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn:active:not(:disabled),
+    .tab:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 3px;
+    }
+
+    /* TEXTOS E ESTRUTURA */
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 0;
+    }
+
+    h3 {
+      font-size: 1.02rem;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .small {
+      font-size: .86rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 24px 0 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toolbar,
+    .panel,
+    .project,
+    .rank-row,
+    .empty {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* CÓDIGO */
+
+    .code-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 12px;
+      padding: 17px;
+      margin: 14px 0;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .code-description {
+      grid-column: 1 / -1;
+      margin: -4px 0 0;
+      font-size: .82rem;
+      color: var(--muted);
+    }
+
+    .field label {
+      display: block;
+      font-size: .83rem;
+      font-weight: 750;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #cbd6e4;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: white;
+      color: var(--text);
+    }
+
+    /* FILTROS */
+
+    .toolbar {
+      padding: 15px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1.6fr) minmax(170px, 1fr) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .filter-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 2px;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    /* CATÁLOGO */
+
+    .catalog {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .project {
+      min-width: 0;
+      padding: 18px;
+      border-top: 4px solid var(--blue);
+      transition: transform .16s, box-shadow .16s;
+    }
+
+    .project:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(23, 37, 84, .11);
+    }
+
+    .project-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .code-tag, .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: .74rem;
+      font-weight: 800;
+    }
+
+    .code-tag {
+      background: #edf3fb;
+      color: #23466f;
+    }
+
+    .badge {
+      background: #eef2f7;
+      color: #526178;
+    }
+
+    .badge.done {
+      color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .badge.unavailable {
+      color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .project-title {
+      font-size: 1.04rem;
+      font-weight: 850;
+      line-height: 1.4;
+      margin: 0 0 8px;
+    }
+
+    .project-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 11px 0;
+      color: var(--muted);
+      font-size: .81rem;
+    }
+
+    .project-info span {
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: #f6f4ef;
+    }
+
+    .project-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .project-actions .muted {
+      font-size: .79rem;
+    }
+
+    /* AVALIAÇÃO */
+
+    .evaluation {
+      margin-top: 15px;
+      padding: 17px;
+      border: 1px solid #b9d0ff;
+      border-radius: 14px;
+      background: #f7faff;
+    }
+
+    .evaluation-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 15px 0;
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+    }
+
+    legend {
+      padding: 0 5px;
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .ratings {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .rating {
+      min-height: 43px;
+      border: 1px solid #cbd6e4;
+      border-radius: 9px;
+      background: #f1f5f9;
+      color: #24405f;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: .12s;
+    }
+
+    .rating:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: var(--blue);
+      transform: translateY(-2px);
+    }
+
+    .rating[aria-pressed="true"] {
+      color: white;
+      background: var(--blue);
+      border-color: #1742bd;
+      box-shadow: 0 4px 0 #12358e;
+      transform: translateY(-2px);
+    }
+
+    .rating:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .rating-hint {
+      margin: 9px 0 0;
+      font-size: .76rem;
+      color: var(--muted);
+    }
+
+    .score-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      border-radius: 11px;
+      background: #eaf1ff;
+    }
+
+    .score-preview strong {
+      color: #174477;
+      font-size: 1.25rem;
+    }
+
+    .eval-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    /* STATUS */
+
+    .status {
+      padding: 12px 14px;
+      margin: 12px 0;
+      border-radius: 11px;
+      background: #edf3fa;
+      color: #34506e;
+      overflow-wrap: anywhere;
+      font-size: .88rem;
+    }
+
+    .status.success {
+      color: #14532d;
+      background: var(--green-bg);
+    }
+
+    .status.error {
+      color: var(--red);
+      background: var(--red-bg);
+    }
+
+    .status.warning {
+      color: #854d0e;
+      background: var(--amber-bg);
+    }
+
+    /* RANKING */
+
+    .rank-tools {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .podium-card {
+      padding: 17px 12px;
+      text-align: center;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .podium-card.first {
+      border-top: 4px solid #eab308;
+    }
+
+    .podium-card.second {
+      border-top: 4px solid #94a3b8;
+    }
+
+    .podium-card.third {
+      border-top: 4px solid #b77945;
+    }
+
+    .podium-medal {
+      font-size: 1.5rem;
+      margin-bottom: 7px;
+    }
+
+    .podium-title {
+      font-size: .84rem;
+      font-weight: 800;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .podium-score {
+      margin-top: 7px;
+      color: var(--blue-dark);
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 15px;
+    }
+
+    .rank-position {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #eaf1fb;
+      color: #174477;
+      font-weight: 900;
+    }
+
+    .rank-name {
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .rank-sub {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .rank-score {
+      text-align: right;
+      white-space: nowrap;
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    .rank-score small {
+      display: block;
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 600;
+    }
+
+    .empty {
+      padding: 27px;
+      text-align: center;
+      color: var(--muted);
+      box-shadow: none;
+    }
+
+    footer {
+      margin-top: 25px;
+      color: var(--muted);
+      text-align: center;
+      font-size: .8rem;
+    }
+
+    @media(max-width: 800px) {
+      .catalog {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .toolbar .search-field {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media(max-width: 540px) {
+      .wrap {
+        width: calc(100% - 22px);
+        padding-top: 11px;
+      }
+
+      .hero {
+        padding: 23px 19px;
+        border-radius: 17px;
+      }
+
+      nav {
+        margin: 14px 0;
+      }
+
+      .tab {
+        padding: 10px 8px;
+      }
+
+      .code-panel {
+        grid-template-columns: 1fr;
+        padding: 13px;
+      }
+
+      .code-panel .btn {
+        width: 100%;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+
+      .toolbar .search-field {
+        grid-column: auto;
+      }
+
+      .project {
+        padding: 15px;
+      }
+
+      .criteria-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .project-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .project-actions .btn {
+        width: 100%;
+      }
+
+      .eval-actions .btn {
+        flex: 1;
+      }
+
+      .rank-row {
+        grid-template-columns: 37px minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 11px;
+      }
+
+      .rank-position {
+        width: 34px;
+        height: 34px;
+      }
+
+      .rank-score {
+        font-size: .96rem;
+      }
+
+      .podium {
+        gap: 6px;
+      }
+
+      .podium-card {
+        padding: 12px 7px;
+      }
+
+      .podium-title {
+        font-size: .73rem;
+      }
+
+      .podium-score {
+        font-size: 1rem;
+      }
+
+      .panel {
+        padding: 14px;
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-mark">
+      <span class="mark" aria-hidden="true"></span>
+      IFMA · PARTICIPAÇÃO ACADÊMICA
+    </div>
+
+    <h1>Universo IF Avalia</h1>
+
+    <p>
+      Conheça os projetos, participe das avaliações e acompanhe
+      os resultados das mostras.
+    </p>
+
+    <div class="differential">
+      <strong>O diferencial:</strong>
+      distribuição equilibrada de projetos por código,
+      avaliação com média simples e ranking transparente
+      por modalidade.
+    </div>
+  </header>
+
+  <nav aria-label="Seções principais">
+    <button
+      class="tab active"
+      id="catalogTab"
+      type="button"
+      aria-selected="true"
+    >
+      Projetos
+    </button>
+
+    <button
+      class="tab"
+      id="rankingTab"
+      type="button"
+      aria-selected="false"
+    >
+      Ranking
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- CATÁLOGO -->
+
+    <section id="catalogPanel">
+
+      <div class="section-head">
+        <div>
+          <h2>Projetos</h2>
+          <p class="muted small">
+            Explore os projetos e avalie aqueles atribuídos ao seu código.
+          </p>
+        </div>
+
+        <span class="badge" id="catalogCount">Carregando…</span>
+      </div>
+
+      <div class="code-panel">
+        <div class="field">
+          <label for="participationCode">
+            Código de participação
+          </label>
+
+          <input
+            id="participationCode"
+            type="password"
+            autocomplete="off"
+            maxlength="256"
+            placeholder="Digite seu código de participação"
+          >
+        </div>
+
+        <button
+          class="btn btn-primary"
+          id="loadAssignments"
+          type="button"
+        >
+          Carregar meus projetos
+        </button>
+
+        <p class="code-description">
+          Informe seu código para consultar os projetos que foram
+          atribuídos a você. O código não será exibido publicamente.
+        </p>
+      </div>
+
+      <div id="assignmentStatus" class="status" role="status">
+        Informe seu código para carregar suas avaliações.
+      </div>
+
+      <div class="toolbar" aria-label="Pesquisa e filtros">
+        <div class="field search-field">
+          <label for="search">Pesquisar projetos</label>
+          <input
+            id="search"
+            type="search"
+            placeholder="Nome, código ou área temática…"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="field">
+          <label for="modalityFilter">Modalidade</label>
+          <select id="modalityFilter">
+            <option value="">Todas</option>
+            <option>Mostra Nacional</option>
+            <option>Mostra de Extensão</option>
+          </select>
+        </div>
+
+        <button class="btn btn-quiet" id="clearFilters" type="button">
+          Limpar filtros
+        </button>
+      </div>
+
+      <div class="filter-meta">
+        <span id="filterSummary">Carregando catálogo…</span>
+        <span id="updatedAt">Aguardando atualização</span>
+      </div>
+
+      <div id="catalogStatus" class="status" role="status">
+        Carregando projetos…
+      </div>
+
+      <div id="catalog" class="catalog"></div>
+    </section>
+
+
+    <!-- RANKING -->
+
+    <section id="rankingPanel" class="hidden">
+
+      <div class="section-head">
+        <div>
+          <h2>Ranking público</h2>
+          <p class="muted small">
+            Resultados separados por modalidade.
+          </p>
+        </div>
+
+        <div class="rank-tools">
+          <div class="field">
+            <label for="rankModality">Modalidade</label>
+            <select id="rankModality">
+              <option>Mostra Nacional</option>
+              <option>Mostra de Extensão</option>
+            </select>
+          </div>
+
+          <button
+            class="btn btn-primary"
+            id="refreshRanking"
+            type="button"
+          >
+            Atualizar
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="muted small">
+          A classificação exige pelo menos cinco avaliações válidas.
+          A nota final é a média aritmética dos quatro critérios.
+        </p>
+
+        <div class="field">
+          <label for="rankSearch">Pesquisar no ranking</label>
+          <input
+            id="rankSearch"
+            type="search"
+            placeholder="Digite o nome ou código do projeto…"
+          >
+        </div>
+
+        <div id="rankingStatus" class="status" role="status">
+          Aguardando consulta.
+        </div>
+      </div>
+
+      <div id="podium" class="podium"></div>
+      <div id="ranking" class="rank-list"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    Universo IF Avalia · Protótipo acadêmico
+  </footer>
+
+</div>
+
+
+<script>
+'use strict';
+
+const CRITERIA = [
+  {
+    id: 'inovacao',
+    label: 'Criatividade e inovação',
+    description: 'Originalidade e contribuição inovadora da proposta.'
+  },
+  {
+    id: 'clareza',
+    label: 'Clareza da apresentação',
+    description: 'Organização, comunicação e compreensão do projeto.'
+  },
+  {
+    id: 'relevancia',
+    label: 'Relevância e impacto',
+    description: 'Importância do tema e potencial de contribuição.'
+  },
+  {
+    id: 'demonstracao',
+    label: 'Demonstração e resultados',
+    description: 'Qualidade da demonstração e dos resultados apresentados.'
+  }
+];
+
+const RATING_LABELS = {
+  1: 'Muito ruim',
+  2: 'Ruim',
+  3: 'Regular',
+  4: 'Bom',
+  5: 'Excelente'
+};
+
+const REFRESH_INTERVAL_MS = 60000;
+
+const state = {
+  projects: [],
+  ranking: [],
+  assignedIds: [],
+  confirmedThisSession: new Set(),
+  activeProjectId: null,
+  ratings: {},
+  participationCode: '',
+  pendingPayload: null,
+  submitting: false,
+  assignmentsLoaded: false,
+  catalogLoaded: false,
+  rankingLoaded: false,
+  catalogBusy: false,
+  rankingBusy: false,
+  assignmentBusy: false,
+  lastCatalogSuccess: null,
+  lastRankingSuccess: null,
+  timer: null
+};
+
+const $ = id => document.getElementById(id);
+
+
+/* =========================================================
+   FUNÇÕES GERAIS
+========================================================= */
+
+function setStatus(id, message, kind = '') {
+  const el = $(id);
+  if (!el) return;
+
+  el.textContent = message;
+  el.className = 'status' + (kind ? ' ' + kind : '');
+}
+
+function formatDate(value) {
+  if (!value) return '';
+
+  const parts = String(value).split('-');
+
+  return parts.length === 3
+    ? `${parts[2]}/${parts[1]}/${parts[0]}`
+    : String(value);
+}
+
+function formatNumber(value) {
+  return Number(value).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function formatTime(date) {
+  return date.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function create(tag, className, text) {
+  const el = document.createElement(tag);
+
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+
+  return el;
+}
+
+function callServer(method, args, onSuccess, onFailure) {
+  if (
+    typeof google === 'undefined' ||
+    !google.script ||
+    !google.script.run
+  ) {
+    onFailure(
+      new Error('Abra a página pelo Web App do Google Apps Script.')
+    );
+    return;
+  }
+
+  const runner = google.script.run
+    .withSuccessHandler(onSuccess)
+    .withFailureHandler(onFailure);
+
+  runner[method](...(args || []));
+}
+
+function setUpdated() {
+  state.lastCatalogSuccess = new Date();
+
+  $('updatedAt').textContent =
+    'Atualizado às ' + formatTime(state.lastCatalogSuccess);
+}
+
+
+/* =========================================================
+   CARREGAR ATRIBUIÇÕES PELO CÓDIGO DIGITADO
+========================================================= */
+
+function loadAssignmentsFromInput() {
+  if (state.assignmentBusy || state.submitting) return;
+
+  const code = $('participationCode').value.trim();
+
+  if (!code) {
+    setStatus(
+      'assignmentStatus',
+      'Digite seu código de participação.',
+      'warning'
+    );
+    return;
+  }
+
+  // Limpa a atribuição anterior antes de validar um novo código.
+  state.assignmentsLoaded = false;
+  state.assignedIds = [];
+  state.confirmedThisSession = new Set();
+  state.activeProjectId = null;
+  state.ratings = {};
+  state.pendingPayload = null;
+
+  state.assignmentBusy = true;
+  state.participationCode = code;
+
+  $('loadAssignments').disabled = true;
+
+  renderCatalog();
+
+  setStatus(
+    'assignmentStatus',
+    'Consultando seus projetos atribuídos…'
+  );
+
+  callServer(
+    'getAssignedProjectsForCode',
+    [code],
+
+    result => {
+      state.assignmentBusy = false;
+      $('loadAssignments').disabled = false;
+
+      if (!result || !result.ok) {
+        state.assignmentsLoaded = false;
+        state.assignedIds = [];
+        state.confirmedThisSession = new Set();
+        state.participationCode = '';
+
+        const messages = {
+          'CÓDIGO_INVÁLIDO': 'Código inválido ou desabilitado.',
+          'MUITAS_TENTATIVAS': 'Muitas tentativas. Aguarde um pouco.'
+        };
+
+        setStatus(
+          'assignmentStatus',
+          messages[result?.error] ||
+            'Não foi possível carregar suas atribuições.',
+          'error'
+        );
+
+        renderCatalog();
+        return;
+      }
+
+      state.assignedIds = result.projectIds || [];
+
+      state.confirmedThisSession = new Set(
+        result.completedProjectIds || []
+      );
+
+      state.assignmentsLoaded = true;
+      state.activeProjectId = null;
+      state.ratings = {};
+      state.pendingPayload = null;
+
+      setStatus(
+        'assignmentStatus',
+        `${state.assignedIds.length} projetos atribuídos encontrados. ` +
+        `${state.confirmedThisSession.size} avaliação(ões) já concluída(s).`,
+        'success'
+      );
+
+      renderCatalog();
+    },
+
+    error => {
+      state.assignmentBusy = false;
+      $('loadAssignments').disabled = false;
+
+      state.assignmentsLoaded = false;
+      state.assignedIds = [];
+      state.confirmedThisSession = new Set();
+      state.participationCode = '';
+
+      renderCatalog();
+
+      setStatus(
+        'assignmentStatus',
+        'Não foi possível consultar o código. Tente novamente.',
+        'error'
+      );
+    }
+  );
+}
+
+
+/* =========================================================
+   ATUALIZAR ATRIBUIÇÕES
+========================================================= */
+
+function refreshAssignments(silent = false) {
+  const code = state.participationCode;
+
+  if (!code || state.assignmentBusy) return;
+
+  state.assignmentBusy = true;
+
+  callServer(
+    'getAssignedProjectsForCode',
+    [code],
+
+    result => {
+      state.assignmentBusy = false;
+
+      if (!result || !result.ok) {
+        if (!silent) {
+          setStatus(
+            'assignmentStatus',
+            'Não foi possível atualizar as atribuições.',
+            'error'
+          );
+        }
+        return;
+      }
+
+      state.assignedIds = result.projectIds || [];
+
+      state.confirmedThisSession = new Set(
+        result.completedProjectIds || []
+      );
+
+      state.assignmentsLoaded = true;
+
+      renderCatalog();
+
+      if (!silent) {
+        setStatus(
+          'assignmentStatus',
+          'Lista de projetos atualizada.',
+          'success'
+        );
+      }
+    },
+
+    error => {
+      state.assignmentBusy = false;
+
+      if (!silent) {
+        setStatus(
+          'assignmentStatus',
+          'Erro ao atualizar os projetos atribuídos.',
+          'error'
+        );
+      }
+    }
+  );
+}
+
+
+/* =========================================================
+   FILTROS DO CATÁLOGO
+========================================================= */
+
+function getVisibleProjects() {
+  const query = $('search').value
+    .trim()
+    .toLocaleLowerCase('pt-BR');
+
+  const modality = $('modalityFilter').value;
+
+  return state.projects.filter(project => {
+    const haystack = [
+      project.id,
+      project.titulo,
+      project.modalidade,
+      project.area_tematica,
+      project.formato,
+      project.local,
+      project.data
+    ].join(' ').toLocaleLowerCase('pt-BR');
+
+    if (query && !haystack.includes(query)) return false;
+
+    if (modality && project.modalidade !== modality) {
+      return false;
+    }
+
+    return true;
+  });
+}
+
+
+/* =========================================================
+   RENDERIZAR CATÁLOGO
+========================================================= */
+
+function renderCatalog() {
+  const host = $('catalog');
+  host.textContent = '';
+
+  const visible = getVisibleProjects();
+
+  $('catalogCount').textContent =
+    state.projects.length + ' projetos';
+
+  $('filterSummary').textContent =
+    `Exibindo ${visible.length} de ${state.projects.length} projetos`;
+
+  if (!visible.length) {
+    host.appendChild(
+      create(
+        'div',
+        'empty',
+        'Nenhum projeto encontrado. Altere a pesquisa ou os filtros.'
+      )
+    );
+    return;
+  }
+
+  visible.forEach(project => {
+    host.appendChild(renderProject(project));
+  });
+}
+
+
+function renderProject(project) {
+  const card = create('article', 'project');
+
+  const isAssigned =
+    state.assignedIds.includes(project.id);
+
+  const isDone =
+    state.confirmedThisSession.has(project.id);
+
+  const isActive =
+    state.activeProjectId === project.id;
+
+  const top = create('div', 'project-top');
+
+  top.appendChild(
+    create('span', 'code-tag', project.id)
+  );
+
+  let badgeText = 'Disponível no catálogo';
+  let badgeClass = 'badge';
+
+  if (isDone) {
+    badgeText = 'Avaliação concluída';
+    badgeClass += ' done';
+  } else if (state.assignmentsLoaded && !isAssigned) {
+    badgeText = 'Não atribuído ao seu código';
+    badgeClass += ' unavailable';
+  } else if (isAssigned) {
+    badgeText = 'Atribuído a você';
+    badgeClass += ' done';
+  }
+
+  top.appendChild(
+    create('span', badgeClass, badgeText)
+  );
+
+  card.appendChild(top);
+
+  card.appendChild(
+    create('h3', 'project-title', project.titulo)
+  );
+
+  card.appendChild(
+    create('p', 'muted small', project.modalidade)
+  );
+
+  const info = create('div', 'project-info');
+
+  if (project.area_tematica) {
+    info.appendChild(
+      create('span', '', project.area_tematica)
+    );
+  }
+
+  if (project.data) {
+    info.appendChild(
+      create('span', '', formatDate(project.data))
+    );
+  }
+
+  if (project.formato) {
+    info.appendChild(
+      create('span', '', project.formato)
+    );
+  }
+
+  if (project.local) {
+    info.appendChild(
+      create('span', '', project.local)
+    );
+  }
+
+  card.appendChild(info);
+
+  const actions = create('div', 'project-actions');
+
+  let description = 'Conheça este projeto no catálogo.';
+
+  if (isDone) {
+    description = 'O servidor confirmou sua avaliação.';
+  } else if (state.assignmentsLoaded && !isAssigned) {
+    description = 'Este projeto não está na sua lista.';
+  } else if (isAssigned) {
+    description = 'Este projeto está atribuído a você.';
+  }
+
+  actions.appendChild(
+    create('span', 'muted', description)
+  );
+
+  let buttonText = 'Avaliar projeto';
+  let buttonClass = 'btn btn-primary';
+  let disabled = false;
+
+  if (!state.assignmentsLoaded) {
+    buttonText = 'Informe seu código';
+    buttonClass = 'btn btn-secondary';
+    disabled = true;
+  } else if (isDone) {
+    buttonText = 'Concluído';
+    buttonClass = 'btn btn-secondary';
+    disabled = true;
+  } else if (!isAssigned) {
+    buttonText = 'Não atribuído';
+    buttonClass = 'btn btn-secondary';
+    disabled = true;
+  } else if (isActive) {
+    buttonText = 'Fechar avaliação';
+    buttonClass = 'btn btn-quiet';
+  }
+
+  const button = create('button', buttonClass, buttonText);
+
+  button.type = 'button';
+  button.disabled = disabled || state.submitting;
+
+  button.setAttribute(
+    'aria-expanded',
+    String(isActive)
+  );
+
+  button.addEventListener('click', () => {
+    toggleEvaluation(project.id);
+  });
+
+  actions.appendChild(button);
+  card.appendChild(actions);
+
+  if (isActive && isAssigned && !isDone) {
+    card.appendChild(renderEvaluation(project));
+  }
+
+  return card;
+}
+
+
+/* =========================================================
+   ABRIR E FECHAR AVALIAÇÃO
+========================================================= */
+
+function toggleEvaluation(projectId) {
+  if (state.submitting) return;
+  if (!state.assignmentsLoaded) return;
+  if (!state.assignedIds.includes(projectId)) return;
+  if (state.confirmedThisSession.has(projectId)) return;
+
+  state.activeProjectId =
+    state.activeProjectId === projectId
+      ? null
+      : projectId;
+
+  state.ratings = {};
+  state.pendingPayload = null;
+
+  renderCatalog();
+
+  if (state.activeProjectId) {
+    const panel = document.querySelector('.evaluation');
+
+    if (panel) {
+      panel.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest'
+      });
+    }
+  }
+}
+
+
+/* =========================================================
+   MÉDIA ARITMÉTICA
+========================================================= */
+
+function currentAverage() {
+  const values = CRITERIA.map(
+    criterion => Number(state.ratings[criterion.id]) || 0
+  );
+
+  const total = values.reduce(
+    (sum, value) => sum + value,
+    0
+  );
+
+  return total / CRITERIA.length;
+}
+
+
+/* =========================================================
+   PAINEL DE AVALIAÇÃO
+========================================================= */
+
+function renderEvaluation(project) {
+  const panel = create('section', 'evaluation');
+
+  panel.setAttribute(
+    'aria-label',
+    'Avaliação de ' + project.titulo
+  );
+
+  const head = create('div', 'evaluation-head');
+  const heading = create('div');
+
+  heading.appendChild(
+    create('h3', '', 'Avaliar projeto')
+  );
+
+  heading.appendChild(
+    create('p', 'muted small', project.titulo)
+  );
+
+  head.appendChild(heading);
+
+  const close = create('button', 'btn btn-quiet', 'Fechar');
+  close.type = 'button';
+  close.disabled = state.submitting;
+
+  close.addEventListener('click', () => {
+    state.activeProjectId = null;
+    state.ratings = {};
+    renderCatalog();
+  });
+
+  head.appendChild(close);
+  panel.appendChild(head);
+
+  const grid = create('div', 'criteria-grid');
+
+  CRITERIA.forEach(criterion => {
+    const fieldset = create('fieldset');
+    const legend = create('legend', '', criterion.label);
+
+    fieldset.appendChild(legend);
+
+    fieldset.appendChild(
+      create('p', 'muted small', criterion.description)
+    );
+
+    const ratings = create('div', 'ratings');
+
+    for (let number = 1; number <= 5; number++) {
+      const button = create(
+        'button',
+        'rating',
+        String(number)
+      );
+
+      button.type = 'button';
+
+      button.setAttribute(
+        'aria-label',
+        `${criterion.label}: ${number}, ${RATING_LABELS[number]}`
+      );
+
+      button.setAttribute(
+        'aria-pressed',
+        String(state.ratings[criterion.id] === number)
+      );
+
+      button.disabled = state.submitting;
+
+      button.addEventListener('click', () => {
+        state.ratings[criterion.id] = number;
+        renderCatalog();
+      });
+
+      ratings.appendChild(button);
+    }
+
+    fieldset.appendChild(ratings);
+
+    fieldset.appendChild(
+      create(
+        'p',
+        'rating-hint',
+        state.ratings[criterion.id]
+          ? RATING_LABELS[state.ratings[criterion.id]]
+          : 'Selecione uma nota de 1 a 5.'
+      )
+    );
+
+    grid.appendChild(fieldset);
+  });
+
+  panel.appendChild(grid);
+
+  const preview = create('div', 'score-preview');
+
+  preview.appendChild(
+    create('span', '', 'Prévia da média simples')
+  );
+
+  const selectedCount = CRITERIA.filter(
+    c => Number.isInteger(state.ratings[c.id])
+  ).length;
+
+  preview.appendChild(
+    create(
+      'strong',
+      '',
+      selectedCount === CRITERIA.length
+        ? formatNumber(currentAverage()) + ' / 5'
+        : `${selectedCount}/4 critérios`
+    )
+  );
+
+  panel.appendChild(preview);
+
+  panel.appendChild(
+    create(
+      'p',
+      'muted small',
+      'Todos os critérios possuem o mesmo peso na média final.'
+    )
+  );
+
+  const actions = create('div', 'eval-actions');
+
+  const submit = create(
+    'button',
+    'btn btn-primary',
+    'Confirmar avaliação'
+  );
+
+  submit.type = 'button';
+  submit.disabled = state.submitting;
+
+  submit.addEventListener('click', () => {
+    submitEvaluation(project.id);
+  });
+
+  actions.appendChild(submit);
+
+  const cancel = create(
+    'button',
+    'btn btn-quiet',
+    'Cancelar'
+  );
+
+  cancel.type = 'button';
+  cancel.disabled = state.submitting;
+
+  cancel.addEventListener('click', () => {
+    state.activeProjectId = null;
+    state.ratings = {};
+    state.pendingPayload = null;
+    renderCatalog();
+  });
+
+  actions.appendChild(cancel);
+  panel.appendChild(actions);
+
+  const status = create('div', 'status hidden');
+  status.id = 'evaluationStatus';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+
+  panel.appendChild(status);
+
+  return panel;
+}
+
+
+/* =========================================================
+   ENVIAR AVALIAÇÃO
+========================================================= */
+
+function submitEvaluation(projectId) {
+  if (state.submitting) return;
+
+  if (!state.assignmentsLoaded) {
+    showEvaluationMessage(
+      'Carregue primeiro os projetos do seu código.',
+      'error'
+    );
+    return;
+  }
+
+  if (!state.assignedIds.includes(projectId)) {
+    showEvaluationMessage(
+      'Este projeto não está atribuído ao seu código.',
+      'error'
+    );
+    return;
+  }
+
+  if (!state.participationCode) {
+    showEvaluationMessage(
+      'Informe seu código de participação.',
+      'error'
+    );
+    return;
+  }
+
+  const missing = CRITERIA.some(criterion => {
+    const value = state.ratings[criterion.id];
+
+    return !Number.isInteger(value) || value < 1 || value > 5;
+  });
+
+  if (missing) {
+    showEvaluationMessage(
+      'Selecione uma nota de 1 a 5 em todos os critérios.',
+      'error'
+    );
+    return;
+  }
+
+  const code = state.participationCode.trim();
+
+  const payloadKey = JSON.stringify([
+    code,
+    projectId,
+    state.ratings
+  ]);
+
+  if (
+    !state.pendingPayload ||
+    state.pendingPayload.key !== payloadKey
+  ) {
+    let requestId;
+
+    try {
+      requestId = crypto.randomUUID();
+    } catch (error) {
+      requestId =
+        'req-' +
+        Date.now() +
+        '-' +
+        Math.random().toString(36).slice(2) +
+        '-' +
+        Math.random().toString(36).slice(2);
+    }
+
+    state.pendingPayload = {
+      key: payloadKey,
+      payload: {
+        code: code,
+        projectId: projectId,
+        ratings: { ...state.ratings },
+        requestId: requestId
+      }
+    };
+  }
+
+  const payload = state.pendingPayload.payload;
+
+  state.submitting = true;
+  renderCatalog();
+
+  setStatus(
+    'catalogStatus',
+    'Enviando avaliação e aguardando confirmação…'
+  );
+
+  callServer(
+    'submitVoteFromClient',
+    [payload],
+
+    result => {
+      state.submitting = false;
+
+      if (result && result.ok && result.receipt) {
+        state.confirmedThisSession.add(projectId);
+        state.activeProjectId = null;
+        state.ratings = {};
+        state.pendingPayload = null;
+
+        renderCatalog();
+
+        setStatus(
+          'catalogStatus',
+          'Avaliação registrada com sucesso. Recibo: ' + result.receipt,
+          'success'
+        );
+
+        // Atualiza as atribuições e o ranking após o voto.
+        refreshAssignments(true);
+        loadRanking(true);
+
+      } else {
+        renderCatalog();
+
+        const messages = {
+          'VOTO_DUPLICADO':
+            'Este código já avaliou este projeto.',
+
+          'CÓDIGO_INVÁLIDO':
+            'Código inválido ou desabilitado.',
+
+          'VOTAÇÃO_FECHADA':
+            'A votação está fechada no momento.',
+
+          'PROJETO_INVÁLIDO':
+            'Projeto não encontrado na planilha.',
+
+          'PROJETO_NAO_ATRIBUIDO':
+            'Este projeto não foi atribuído ao seu código.',
+
+          'NOTAS_INVÁLIDAS':
+            'As notas informadas não são válidas.',
+
+          'MUITAS_TENTATIVAS':
+            'Muitas tentativas. Aguarde antes de tentar novamente.',
+
+          'DADOS_OBRIGATÓRIOS':
+            'Confira os dados da avaliação.',
+
+          'ID_REQUISICAO_REUTILIZADO':
+            'Não foi possível validar esta tentativa. Tente novamente.'
+        };
+
+        setStatus(
+          'catalogStatus',
+          messages[result?.error] ||
+            'O servidor não confirmou a avaliação.',
+          'error'
+        );
+      }
+    },
+
+    error => {
+      state.submitting = false;
+      renderCatalog();
+
+      setStatus(
+        'catalogStatus',
+        'Não foi possível confirmar o envio. Verifique sua conexão.',
+        'error'
+      );
+    }
+  );
+}
+
+
+function showEvaluationMessage(message, kind) {
+  const status = $('evaluationStatus');
+
+  if (status) {
+    status.textContent = message;
+    status.className = 'status' + (kind ? ' ' + kind : '');
+  } else {
+    setStatus('catalogStatus', message, kind);
+  }
+}
+
+
+/* =========================================================
+   CARREGAR CATÁLOGO
+========================================================= */
+
+function loadProjects(silent = false) {
+  if (state.catalogBusy) return;
+
+  state.catalogBusy = true;
+
+  if (!silent) {
+    setStatus(
+      'catalogStatus',
+      'Carregando projetos da planilha…'
+    );
+  }
+
+  callServer(
+    'getProjectsForClient',
+    [],
+
+    rows => {
+      state.catalogBusy = false;
+
+      if (!Array.isArray(rows)) {
+        setStatus(
+          'catalogStatus',
+          'O servidor retornou dados inválidos.',
+          'error'
+        );
+        return;
+      }
+
+      state.projects = rows.filter(
+        project => project && project.id && project.titulo
+      );
+
+      state.catalogLoaded = true;
+
+      setUpdated();
+      renderCatalog();
+
+      setStatus(
+        'catalogStatus',
+        `${state.projects.length} projetos carregados.`,
+        'success'
+      );
+    },
+
+    error => {
+      state.catalogBusy = false;
+
+      setStatus(
+        'catalogStatus',
+        'Não foi possível carregar o catálogo. Abra o Web App e tente novamente.',
+        'error'
+      );
+    }
+  );
+}
+
+
+/* =========================================================
+   RANKING
+========================================================= */
+
+function renderRanking() {
+  const host = $('ranking');
+  const podium = $('podium');
+
+  host.textContent = '';
+  podium.textContent = '';
+
+  const modality = $('rankModality').value;
+
+  const query = $('rankSearch').value
+    .trim()
+    .toLocaleLowerCase('pt-BR');
+
+  const all = state.ranking.filter(
+    r => r.modalidade === modality
+  );
+
+  const visible = all.filter(r => {
+    const text = [
+      r.id,
+      r.titulo,
+      r.modalidade
+    ].join(' ').toLocaleLowerCase('pt-BR');
+
+    return text.includes(query);
+  });
+
+  // O pódio aparece quando não há pesquisa digitada.
+  if (!query) {
+    const topThree = all
+      .filter(r =>
+        r.status === 'CLASSIFICADO' &&
+        r.colocacao >= 1 &&
+        r.colocacao <= 3
+      )
+      .sort((a, b) => a.colocacao - b.colocacao);
+
+    const medals = ['🥇', '🥈', '🥉'];
+    const classes = ['first', 'second', 'third'];
+
+    topThree.forEach(project => {
+      const card = create(
+        'div',
+        'podium-card ' + classes[project.colocacao - 1]
+      );
+
+      card.appendChild(
+        create(
+          'div',
+          'podium-medal',
+          medals[project.colocacao - 1]
+        )
+      );
+
+      card.appendChild(
+        create('div', 'podium-title', project.titulo)
+      );
+
+      card.appendChild(
+        create(
+          'div',
+          'podium-score',
+          formatNumber(project.media)
+        )
+      );
+
+      card.appendChild(
+        create(
+          'div',
+          'rank-sub',
+          project.total_avaliacoes + ' avaliações'
+        )
+      );
+
+      podium.appendChild(card);
+    });
+  }
+
+  if (!visible.length) {
+    host.appendChild(
+      create(
+        'div',
+        'empty',
+        all.length
+          ? 'Nenhum projeto corresponde à pesquisa.'
+          : 'Nenhum projeto disponível neste recorte.'
+      )
+    );
+    return;
+  }
+
+  visible.forEach(project => {
+    const row = create('article', 'rank-row');
+
+    row.appendChild(
+      create(
+        'div',
+        'rank-position',
+        project.colocacao
+          ? '#' + project.colocacao
+          : '—'
+      )
+    );
+
+    const details = create('div');
+
+    details.appendChild(
+      create('div', 'rank-name', project.titulo)
+    );
+
+    details.appendChild(
+      create(
+        'div',
+        'rank-sub',
+        `${project.id} · ${project.total_avaliacoes} avaliações · ` +
+        (
+          project.status === 'CLASSIFICADO'
+            ? 'Classificado'
+            : 'Aguardando amostra mínima'
+        )
+      )
+    );
+
+    row.appendChild(details);
+
+    const score = create('div', 'rank-score');
+
+    score.textContent =
+      project.media === null
+        ? 'Sem avaliações'
+        : formatNumber(project.media);
+
+    score.appendChild(
+      create(
+        'small',
+        '',
+        project.media === null
+          ? ''
+          : 'de 5 · média simples'
+      )
+    );
+
+    row.appendChild(score);
+    host.appendChild(row);
+  });
+}
+
+
+function loadRanking(silent = false) {
+  if (state.rankingBusy) return;
+
+  state.rankingBusy = true;
+
+  if (!silent) {
+    setStatus(
+      'rankingStatus',
+      'Consultando ranking…'
+    );
+  }
+
+  callServer(
+    'getRankingForClient',
+    [],
+
+    rows => {
+      state.rankingBusy = false;
+
+      if (!Array.isArray(rows)) {
+        setStatus(
+          'rankingStatus',
+          'O servidor retornou um ranking inválido.',
+          'error'
+        );
+        return;
+      }
+
+      state.ranking = rows;
+      state.rankingLoaded = true;
+      state.lastRankingSuccess = new Date();
+
+      renderRanking();
+
+      setStatus(
+        'rankingStatus',
+        'Ranking atualizado às ' +
+          formatTime(state.lastRankingSuccess) + '.',
+        'success'
+      );
+    },
+
+    error => {
+      state.rankingBusy = false;
+
+      setStatus(
+        'rankingStatus',
+        'Não foi possível consultar o ranking.',
+        'error'
+      );
+    }
+  );
+}
+
+
+/* =========================================================
+   NAVEGAÇÃO
+========================================================= */
+
+function showSection(section) {
+  const catalog = section === 'catalog';
+
+  $('catalogPanel').classList.toggle(
+    'hidden',
+    !catalog
+  );
+
+  $('rankingPanel').classList.toggle(
+    'hidden',
+    catalog
+  );
+
+  $('catalogTab').classList.toggle(
+    'active',
+    catalog
+  );
+
+  $('rankingTab').classList.toggle(
+    'active',
+    !catalog
+  );
+
+  $('catalogTab').setAttribute(
+    'aria-selected',
+    String(catalog)
+  );
+
+  $('rankingTab').setAttribute(
+    'aria-selected',
+    String(!catalog)
+  );
+
+  if (!catalog) {
+    loadRanking();
+  }
+}
+
+
+/* =========================================================
+   EVENTOS
+========================================================= */
+
+$('catalogTab').addEventListener(
+  'click',
+  () => showSection('catalog')
+);
+
+$('rankingTab').addEventListener(
+  'click',
+  () => showSection('ranking')
+);
+
+$('loadAssignments').addEventListener(
+  'click',
+  loadAssignmentsFromInput
+);
+
+$('participationCode').addEventListener(
+  'keydown',
+  event => {
+    if (event.key === 'Enter') {
+      loadAssignmentsFromInput();
+    }
+  }
+);
+
+$('search').addEventListener(
+  'input',
+  renderCatalog
+);
+
+$('modalityFilter').addEventListener(
+  'change',
+  renderCatalog
+);
+
+$('clearFilters').addEventListener(
+  'click',
+  () => {
+    $('search').value = '';
+    $('modalityFilter').value = '';
+    renderCatalog();
+  }
+);
+
+$('rankModality').addEventListener(
+  'change',
+  renderRanking
+);
+
+$('rankSearch').addEventListener(
+  'input',
+  renderRanking
+);
+
+$('refreshRanking').addEventListener(
+  'click',
+  () => loadRanking()
+);
+
+
+/* =========================================================
+   INICIALIZAÇÃO
+========================================================= */
+
+function refreshVisibleData() {
+  loadProjects(true);
+
+  if (!$('rankingPanel').classList.contains('hidden')) {
+    loadRanking(true);
+  }
+}
+
+loadProjects();
+
+state.timer = window.setInterval(
+  refreshVisibleData,
+  REFRESH_INTERVAL_MS
+);
+
+</script>
+</body>
+</html>
