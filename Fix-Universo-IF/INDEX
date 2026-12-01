@@ -628,15 +628,6 @@
 <body>
 <div class="wrap">
 
-  <!-- BANNER DE DEMONSTRAÇÃO INTERATIVA -->
-  <div class="demo-banner" role="region" aria-label="Modo Demonstração">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span class="demo-badge">⚡ Modo Demonstração</span>
-      <span>Simulador ativo no navegador. Use o código <strong>IF26-TESTE-2026</strong> para avaliar 3 projetos.</span>
-    </div>
-    <button type="button" class="demo-code-btn" id="fillDemoCode">Preencher e Carregar Código</button>
-  </div>
-
   <header class="hero">
     <div class="hero-mark">
       <span class="mark" aria-hidden="true"></span>
@@ -671,12 +662,15 @@
         <div class="field">
           <label for="participationCode">Código de participação</label>
           <div class="input-wrap">
-            <input id="participationCode" type="password" autocomplete="off" maxlength="256" placeholder="Digite seu código (ex: IF26-TESTE-2026)" style="padding-right: 76px;">
+            <input id="participationCode" type="password" autocomplete="off" maxlength="256" placeholder="Seu código individual" style="padding-right: 76px;">
             <button type="button" class="toggle-vis" id="toggleCodeVis" aria-label="Mostrar ou ocultar código">Mostrar</button>
           </div>
         </div>
-        <button class="btn btn-primary" id="loadAssignments" type="button">Carregar meus projetos</button>
-        <p class="code-description">Informe seu código para consultar os projetos atribuídos a você. O código é mantido em segurança.</p>
+        <div class="code-actions">
+          <button class="btn btn-primary" id="generateCode" type="button">Gerar meu código individual</button>
+          <button class="btn btn-quiet" id="loadAssignments" type="button">Já tenho um código</button>
+        </div>
+        <p class="code-description">Gere um código exclusivo neste navegador. Guarde-o: ele ficará vinculado a este dispositivo e dará acesso aos três projetos atribuídos.</p>
       </div>
 
       <div id="assignmentStatus" class="status" role="status">Informe seu código para carregar suas avaliações.</div>
@@ -845,6 +839,14 @@ function mockServerCall(method, args) {
     setTimeout(() => {
       if (method === 'getProjectsForClient') {
         resolve(MOCK_DB.projects.map(({ votes, ...rest }) => rest));
+        return;
+      }
+
+      if (method === 'generateParticipationCode') {
+        const generated = 'IF26-MOCK-' + Math.random().toString(36).slice(2, 14).toUpperCase();
+        MOCK_DB.assignedByCode[generated] = ['NAC-002', 'EXT-002', 'EXT-004'];
+        MOCK_DB.completedByCode[generated] = [];
+        resolve({ ok: true, code: generated, existing: false });
         return;
       }
 
@@ -1026,6 +1028,50 @@ function callServer(method, args, onSuccess, onFailure) {
   mockServerCall(method, args).then(onSuccess).catch(onFailure);
 }
 
+function getParticipantDeviceId() {
+  const key = 'universo_if_device_id_v1';
+  let id = localStorage.getItem(key);
+  if (!id) {
+    if (!window.crypto || !window.crypto.getRandomValues) throw new Error('Este navegador não oferece geração segura de identificador.');
+    const bytes = new Uint8Array(32);
+    window.crypto.getRandomValues(bytes);
+    id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(key, id);
+  }
+  return id;
+}
+
+function generateMyParticipationCode() {
+  const button = $('generateCode');
+  if (state.assignmentBusy || state.submitting) return;
+  let deviceId;
+  try { deviceId = getParticipantDeviceId(); }
+  catch (err) { setStatus('assignmentStatus', err.message || 'Não foi possível identificar este navegador.', 'error'); return; }
+  button.disabled = true;
+  setStatus('assignmentStatus', 'Gerando seu código individual e atribuindo projetos…', '', true);
+  callServer('generateParticipationCode', [deviceId], result => {
+    button.disabled = false;
+    if (!result || !result.ok || !result.code) {
+      const messages = {
+        PROJETOS_INSUFICIENTES: 'Não há projetos suficientes para gerar sua participação.',
+        DISPOSITIVO_INVÁLIDO: 'Não foi possível validar este navegador.',
+        CODIGO_INATIVO: 'Este vínculo de participação está inativo. Procure a organização.'
+      };
+      setStatus('assignmentStatus', messages[result && result.error] || 'Não foi possível gerar o código.', 'error');
+      return;
+    }
+    $('participationCode').value = result.code;
+    $('participationCode').type = 'text';
+    $('toggleCodeVis').textContent = 'Ocultar';
+    state.participationCode = result.code;
+    setStatus('assignmentStatus', (result.existing ? 'Seu código individual foi recuperado.' : 'Seu código individual foi gerado.') + ' Guarde-o. Carregando seus projetos…', 'success');
+    loadAssignmentsFromInput();
+  }, () => {
+    button.disabled = false;
+    setStatus('assignmentStatus', 'Falha de comunicação ao gerar o código. Tente novamente.', 'error');
+  });
+}
+
 function loadAssignmentsFromInput() {
   if (state.assignmentBusy || state.submitting) return;
   const code = $('participationCode').value.trim();
@@ -1040,7 +1086,11 @@ function loadAssignmentsFromInput() {
   $('loadAssignments').disabled = true;
   setStatus('assignmentStatus', 'Consultando seus projetos atribuídos…', '', true);
 
-  callServer('getAssignedProjectsForCode', [code], result => {
+  let deviceId;
+  try { deviceId = getParticipantDeviceId(); }
+  catch (err) { state.assignmentBusy = false; $('loadAssignments').disabled = false; setStatus('assignmentStatus', 'Não foi possível validar este navegador.', 'error'); return; }
+
+  callServer('getAssignedProjectsForCode', [code, deviceId], result => {
     state.assignmentBusy = false;
     $('loadAssignments').disabled = false;
 
@@ -1048,7 +1098,12 @@ function loadAssignmentsFromInput() {
       state.assignmentsLoaded = false;
       state.assignedIds = [];
       state.confirmedThisSession = new Set();
-      setStatus('assignmentStatus', 'Código inválido. Experimente usar IF26-TESTE-2026.', 'error');
+      const message = result && result.error === 'DISPOSITIVO_DIFERENTE'
+        ? 'Este código está vinculado a outro navegador ou dispositivo.'
+        : result && result.error === 'MUITAS_TENTATIVAS'
+          ? 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'
+          : 'Código inválido ou inativo. Gere um código individual ou confira o código informado.';
+      setStatus('assignmentStatus', message, 'error');
       renderCatalog();
       return;
     }
@@ -1073,7 +1128,9 @@ function refreshAssignments() {
   if (!code || state.assignmentBusy) return;
   state.assignmentBusy = true;
 
-  callServer('getAssignedProjectsForCode', [code], result => {
+  let deviceId;
+  try { deviceId = getParticipantDeviceId(); } catch (err) { state.assignmentBusy = false; return; }
+  callServer('getAssignedProjectsForCode', [code, deviceId], result => {
     state.assignmentBusy = false;
     if (result && result.ok) {
       state.assignedIds = result.projectIds || [];
@@ -1283,6 +1340,7 @@ function submitEvaluation(projectId) {
 
   const payload = {
     code: code,
+    deviceId: getParticipantDeviceId(),
     projectId: projectId,
     ratings: { ...state.ratings },
     requestId: requestId
@@ -1413,6 +1471,7 @@ function showSection(section) {
 /* EVENTOS */
 $('catalogTab').addEventListener('click', () => showSection('catalog'));
 $('rankingTab').addEventListener('click', () => showSection('ranking'));
+$('generateCode').addEventListener('click', generateMyParticipationCode);
 $('loadAssignments').addEventListener('click', loadAssignmentsFromInput);
 $('participationCode').addEventListener('keydown', e => { if (e.key === 'Enter') loadAssignmentsFromInput(); });
 $('search').addEventListener('input', renderCatalog);
@@ -1427,15 +1486,6 @@ $('toggleCodeVis').addEventListener('click', () => {
   const isPwd = input.type === 'password';
   input.type = isPwd ? 'text' : 'password';
   $('toggleCodeVis').textContent = isPwd ? 'Ocultar' : 'Mostrar';
-});
-
-$('fillDemoCode').addEventListener('click', () => {
-  const input = $('participationCode');
-  input.value = 'IF26-TESTE-2026';
-  input.type = 'text';
-  $('toggleCodeVis').textContent = 'Ocultar';
-  showSection('catalog');
-  loadAssignmentsFromInput();
 });
 
 window.onload = function () {
