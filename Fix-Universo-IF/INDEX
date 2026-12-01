@@ -120,11 +120,11 @@
       position: absolute;
       width: 260px;
       height: 260px;
-      border: 1px solid #ffffff22;
+      border: 1px solid #ffffff24;
       border-radius: 50%;
       right: -70px;
       top: -125px;
-      box-shadow: 0 0 0 35px #ffffff0a, 0 0 0 70px #ffffff08;
+      box-shadow: 0 0 0 35px #ffffff0b, 0 0 0 70px #ffffff08;
       pointer-events: none;
     }
 
