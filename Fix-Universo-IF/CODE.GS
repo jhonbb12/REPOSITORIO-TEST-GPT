@@ -27,7 +27,8 @@ const SHEETS = {
       "hash_codigo",
       "ativo",
       "criado_em",
-      "projetos_atribuidos"
+      "projetos_atribuidos",
+      "hash_dispositivo"
     ]
   ],
   avaliacoes: [
@@ -209,7 +210,7 @@ function registerCode(token, adminSecret) {
       throw new Error("Código já cadastrado.");
     }
 
-    sheet.appendRow([hash, true, new Date(), ""]);
+    sheet.appendRow([hash, true, new Date(), "", ""]);
     const rowNumber = sheet.getLastRow();
 
     assignProjectsToCode_(ss, sheet, rowNumber);
@@ -225,8 +226,69 @@ function registerCode(token, adminSecret) {
    CONSULTA DE ATRIBUIÇÕES
 ========================================================= */
 
-function getAssignedProjectsForCode(token) {
+/**
+ * Gera ou recupera o código individual vinculado ao identificador persistente deste navegador.
+ * O backend armazena somente o hash do código e o hash do identificador do navegador.
+ */
+function generateParticipationCode(deviceId) {
+  const device = String(deviceId || "").trim().toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(device)) return { ok: false, error: "DISPOSITIVO_INVÁLIDO" };
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const ss = openSpreadsheet_();
+    const sheet = ensureCodeAssignmentsColumn_(ss);
+    const deviceCol = ensureCodeDeviceColumn_(sheet);
+    const deviceHash = sha256_(device);
+    const rows = sheet.getDataRange().getValues();
+    const existingIndex = rows.findIndex((row, i) => i > 0 && String(row[deviceCol - 1] || "") === deviceHash);
+
+    const secret = getOrCreateCodeGenerationSecret_();
+    const token = "IF26-" + sha256_(secret + "|" + device).slice(0, 32).toUpperCase();
+    const tokenHash = sha256_(token);
+
+    if (existingIndex >= 0) {
+      if (!isActive_(rows[existingIndex][1])) return { ok: false, error: "CODIGO_INATIVO" };
+      return { ok: true, code: token, existing: true, message: "Código individual já registrado neste navegador." };
+    }
+
+    if (rows.some((row, i) => i > 0 && row[0] === tokenHash)) {
+      throw new Error("Colisão excepcional na geração do código. Tente novamente.");
+    }
+
+    const projectCount = ensureSheet_(ss, SHEETS.projetos).getDataRange().getValues().slice(1).filter(row => row[0]).length;
+    if (projectCount < ASSIGNMENTS_PER_CODE) return { ok: false, error: "PROJETOS_INSUFICIENTES" };
+
+    sheet.appendRow([tokenHash, true, new Date(), "", deviceHash]);
+    const rowNumber = sheet.getLastRow();
+    const assigned = assignProjectsToCode_(ss, sheet, rowNumber);
+    if (assigned.length !== ASSIGNMENTS_PER_CODE) {
+      sheet.getRange(rowNumber, 2).setValue(false);
+      throw new Error("Não foi possível atribuir os três projetos ao código.");
+    }
+
+    SpreadsheetApp.flush();
+    return { ok: true, code: token, existing: false, projectIds: assigned, message: "Código individual gerado e registrado." };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getOrCreateCodeGenerationSecret_() {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty("CODE_GENERATION_SECRET");
+  if (!secret) {
+    secret = Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "");
+    props.setProperty("CODE_GENERATION_SECRET", secret);
+  }
+  return secret;
+}
+
+function getAssignedProjectsForCode(token, deviceId) {
   const value = String(token || "").trim();
+  const device = String(deviceId || "").trim().toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(device)) return { ok: false, error: "DISPOSITIVO_INVÁLIDO" };
 
   if (!value || value.length > 256) {
     return { ok: false, error: "CÓDIGO_INVÁLIDO" };
@@ -253,6 +315,15 @@ function getAssignedProjectsForCode(token) {
     }
 
     const rowNumber = index + 1;
+    const deviceCol = ensureCodeDeviceColumn_(codeSheet);
+    const deviceHash = sha256_(device);
+    const savedDeviceHash = String(codeSheet.getRange(rowNumber, deviceCol).getValue() || "");
+    if (savedDeviceHash && savedDeviceHash !== deviceHash) return { ok: false, error: "DISPOSITIVO_DIFERENTE" };
+    if (!savedDeviceHash) {
+      codeSheet.getRange(rowNumber, deviceCol).setValue(deviceHash);
+      SpreadsheetApp.flush();
+    }
+
     let assignedIds = parseAssignments_(codes[index][3]);
 
     if (!assignedIds.length) {
@@ -409,11 +480,12 @@ function doPost(e) {
 
 function submitVote_(body) {
   const token = String(body.code || "").trim();
+  const device = String(body.deviceId || "").trim().toLowerCase();
   const projectId = String(body.projectId || "").trim();
   const requestId = String(body.requestId || "").trim();
   const ratings = body.ratings || {};
 
-  if (!token || !/^(NAC|EXT)-\d{3}$/.test(projectId) || !requestId) {
+  if (!token || !/^[a-f0-9]{64}$/.test(device) || !/^(NAC|EXT)-\d{3}$/.test(projectId) || !requestId) {
     return { ok: false, error: "DADOS_OBRIGATÓRIOS" };
   }
 
@@ -461,6 +533,12 @@ function submitVote_(body) {
     if (codeIndex < 0) {
       recordInvalidAttempt_(codeHash);
       return { ok: false, error: "CÓDIGO_INVÁLIDO" };
+    }
+
+    const deviceCol = ensureCodeDeviceColumn_(codeSheet);
+    const savedDeviceHash = String(codeSheet.getRange(codeIndex + 1, deviceCol).getValue() || "");
+    if (!savedDeviceHash || savedDeviceHash !== sha256_(device)) {
+      return { ok: false, error: "DISPOSITIVO_DIFERENTE" };
     }
 
     let assignedIds = parseAssignments_(codes[codeIndex][3]);
@@ -578,12 +656,23 @@ function ensureSheet_(ss, definition) {
 
 function ensureCodeAssignmentsColumn_(ss) {
   const sheet = ensureSheet_(ss, SHEETS.codigos);
+  ensureHeaderColumn_(sheet, "projetos_atribuidos");
+  ensureHeaderColumn_(sheet, "hash_dispositivo");
+  return sheet;
+}
+
+function ensureCodeDeviceColumn_(sheet) {
+  return ensureHeaderColumn_(sheet, "hash_dispositivo");
+}
+
+function ensureHeaderColumn_(sheet, header) {
   const lastCol = Math.max(sheet.getLastColumn(), 1);
   const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
-  if (!headers.includes("projetos_atribuidos")) {
-    sheet.getRange(1, lastCol + 1).setValue("projetos_atribuidos");
-  }
-  return sheet;
+  const index = headers.indexOf(header);
+  if (index >= 0) return index + 1;
+  const newCol = lastCol + 1;
+  sheet.getRange(1, newCol).setValue(header);
+  return newCol;
 }
 
 function readConfig_(sheet) {
