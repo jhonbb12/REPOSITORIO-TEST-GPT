@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#123b70">
+  <meta name="theme-color" content="#022c22">
   <title>Universo IF Avalia · Preview Interativa</title>
 
   <style>
@@ -101,10 +101,18 @@
       position: relative;
       overflow: hidden;
       color: white;
-      background: linear-gradient(125deg, #102e58, #1558a6);
+      background: linear-gradient(120deg, #022c22 0%, #064e3b 48%, #3b0764 100%);
       border-radius: 22px;
       padding: 30px;
       box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 18px 42px rgba(2, 44, 34, .24);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
     }
 
     .hero::after {
@@ -124,9 +132,15 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: .78rem;
+      font-size: .72rem;
       font-weight: 800;
-      letter-spacing: .08em;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #d1fae5;
+    }
+
+    .hero-mark .mark {
+      box-shadow: 0 0 0 5px rgba(163,230,53,.12);
     }
 
     .mark {
@@ -137,15 +151,21 @@
     }
 
     h1 {
-      font-size: clamp(1.9rem, 5vw, 2.8rem);
-      line-height: 1.08;
-      margin: 10px 0;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+      font-weight: 850;
+      margin: 13px 0 10px;
     }
+
+    .hero h1 { color: #fff; }
 
     .hero p {
       max-width: 650px;
-      color: #e5efff;
+      color: #e5e7eb;
       margin: 8px 0 0;
+      line-height: 1.65;
+      font-size: clamp(.94rem, 2vw, 1.05rem);
     }
 
     .differential {
@@ -154,12 +174,18 @@
       margin-top: 20px;
       padding: 13px 15px;
       max-width: 700px;
-      border: 1px solid #ffffff30;
-      background: #ffffff12;
+      border: 1px solid #ffffff2b;
+      background: rgba(255,255,255,.09);
       border-radius: 12px;
-      color: #f0f7ff;
-      font-size: .88rem;
+      color: #f3f4f6;
+      font-size: .86rem;
       line-height: 1.5;
+    }
+
+    .hero .differential {
+      max-width: 650px;
+      margin-top: 22px;
+      border-radius: 10px;
     }
 
     .differential strong { color: var(--lime); }
@@ -629,16 +655,18 @@
 <div class="wrap">
 
   <header class="hero">
-    <div class="hero-mark">
-      <span class="mark" aria-hidden="true"></span>
-      IFMA · PARTICIPAÇÃO ACADÊMICA
-    </div>
+    <div class="hero-content">
+      <div class="hero-mark">
+        <span class="mark" aria-hidden="true"></span>
+        IFMA · PARTICIPAÇÃO ACADÊMICA
+      </div>
 
-    <h1>Universo IF Avalia</h1>
-    <p>Conheça os projetos, participe das avaliações e acompanhe os resultados das mostras em tempo real.</p>
+      <h1>Universo IF Avalia</h1>
+      <p>Conheça os projetos, participe das avaliações e acompanhe os resultados das mostras em tempo real.</p>
 
-    <div class="differential">
-      <strong>O diferencial:</strong> distribuição equilibrada de projetos por código, avaliação com média simples e ranking transparente por modalidade.
+      <div class="differential">
+        <strong>Participação acadêmica:</strong> avalie projetos, contribua com as mostras e acompanhe os resultados em tempo real.
+      </div>
     </div>
   </header>
 
